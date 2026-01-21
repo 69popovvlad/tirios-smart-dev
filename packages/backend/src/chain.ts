@@ -13,9 +13,7 @@ export function createChain(): ChainCtx {
 
   const apiRead = new ContractApi(env.CONTRACT_ADDRESS, { provider });
 
-  if (!env.PRIVATE_KEY) {
-    return { provider, apiRead };
-  }
+  if (!env.PRIVATE_KEY) return { provider, apiRead };
 
   const wallet = new Wallet(env.PRIVATE_KEY, provider);
   const apiWrite = new ContractApi(env.CONTRACT_ADDRESS, {

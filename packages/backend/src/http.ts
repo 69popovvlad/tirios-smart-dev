@@ -1,112 +1,78 @@
 import express from "express";
 import cors from "cors";
 import { ChainCtx } from "./chain";
-import { toPlain } from "./serialize";
+import { toJsonable } from "./serialize";
+import { parseBigInt, parseBool, InputError } from "./input";
+import { WriteDisabledError } from "./app/property";
+import * as app from "./app/property";
 
-function parseBool(x: any): boolean {
-  if (x === true || x === 1) return true;
-  if (x === false || x === 0) return false;
-  if (typeof x === "string") {
-    const v = x.trim().toLowerCase();
-    if (["true", "1", "yes", "y", "on"].includes(v)) return true;
-    if (["false", "0", "no", "n", "off"].includes(v)) return false;
-  }
-  return Boolean(x);
+function isInputError(e: unknown) {
+  return e instanceof InputError;
+}
+
+function isWriteDisabled(e: unknown) {
+  return e instanceof WriteDisabledError;
 }
 
 export function createHttpServer(chain: ChainCtx) {
-  const app = express();
+  const appServer = express();
 
-  app.use(cors());
-  app.use(express.json());
+  appServer.use(cors());
+  appServer.use(express.json());
 
-  app.get("/health", async (_req: any, res: any) => {
+  appServer.get("/health", async (_req, res) => {
     try {
-      const net = await chain.provider.getNetwork();
-      res.json(
-        toPlain({
-          status: "ok",
-          chainId: net.chainId,
-          contract: (chain.apiRead as any).address ?? "unknown",
-          hasSigner: Boolean(chain.apiWrite),
-          timestamp: new Date().toISOString(),
-        })
-      );
+      const r = await app.health(chain);
+      res.json(toJsonable(r));
     } catch (e: any) {
       res.status(500).json({ error: e?.message ?? String(e) });
     }
   });
 
-  app.get("/api/property/:id", async (req: any, res: any) => {
+  appServer.get("/api/property/:id", async (req, res) => {
     try {
-      const id = BigInt(req.params.id);
-      const p = await chain.apiRead.getProperty(id);
-
-      res.json(
-        toPlain({
-          success: true,
-          id,
-          ...p,
-        })
-      );
+      const id = parseBigInt(req.params.id, "id");
+      const r = await app.getProperty(chain, id);
+      res.json(toJsonable(r));
     } catch (e: any) {
-      res.status(500).json({ error: e?.message ?? String(e) });
+      const status = isInputError(e) ? 400 : 500;
+      res.status(status).json({ error: e?.message ?? String(e) });
     }
   });
 
-  app.post("/api/property/register", async (req: any, res: any) => {
+  appServer.post("/api/property/register", async (req, res) => {
     try {
-      if (!chain.apiWrite) {
-        return res.status(400).json({
-          error: "Write disabled",
-          info: "Set PRIVATE_KEY to enable write operations",
-        });
-      }
-
-      const propertyId = BigInt(req.body?.propertyId);
-      const price = BigInt(req.body?.price);
-
-      const tx = await chain.apiWrite.registerProperty(propertyId, price);
-      const receipt = await tx.wait();
-
-      res.json(
-        toPlain({
-          success: true,
-          txHash: receipt?.hash ?? tx.hash,
-          blockNumber: receipt?.blockNumber,
-        })
-      );
+      const propertyId = parseBigInt(req.body?.propertyId, "propertyId");
+      const price = parseBigInt(req.body?.price, "price");
+      const r = await app.registerProperty(chain, propertyId, price);
+      res.json(toJsonable(r));
     } catch (e: any) {
-      res.status(500).json({ error: e?.message ?? String(e) });
+      const status = isWriteDisabled(e) || isInputError(e) ? 400 : 500;
+      res.status(status).json({
+        error: e?.message ?? String(e),
+        ...(isWriteDisabled(e)
+          ? { info: "Set PRIVATE_KEY to enable write operations" }
+          : null),
+      });
     }
   });
 
-  app.put("/api/property/:id/active", async (req: any, res: any) => {
+  appServer.put("/api/property/:id/active", async (req, res) => {
     try {
-      if (!chain.apiWrite) {
-        return res.status(400).json({
-          error: "Write disabled",
-          info: "Set PRIVATE_KEY to enable write operations",
-        });
-      }
-
-      const id = BigInt(req.params.id);
-      const active = parseBool(req.body?.active);
-
-      const tx = await chain.apiWrite.setPropertyActive(id, active);
-      const receipt = await tx.wait();
-
-      res.json(
-        toPlain({
-          success: true,
-          txHash: receipt?.hash ?? tx.hash,
-          blockNumber: receipt?.blockNumber,
-        })
-      );
+      const id = parseBigInt(req.params.id, "id");
+      const active = parseBool(req.body?.active, "active");
+      const r = await app.setPropertyActive(chain, id, active);
+      res.json(toJsonable(r));
     } catch (e: any) {
-      res.status(500).json({ error: e?.message ?? String(e) });
+      const status = isWriteDisabled(e) || isInputError(e) ? 400 : 500;
+      res.status(status).json({
+        error: e?.message ?? String(e),
+        ...(isWriteDisabled(e)
+          ? { info: "Set PRIVATE_KEY to enable write operations" }
+          : null),
+      });
     }
   });
 
-  return app;
+  return appServer;
 }
