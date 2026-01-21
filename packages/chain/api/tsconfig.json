@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // ESM mode, in which .js in imports from .ts is valid
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    // Useful little things under API
+    "resolveJsonModule": true,
+    "noEmit": true,                 // IDE config: do not emit when checking
+    "verbatimModuleSyntax": true    // don't touch import specifiers
+  },
+  "include": ["./**/*.ts", "./**/*.mts", "./**/*.cts"]
+}

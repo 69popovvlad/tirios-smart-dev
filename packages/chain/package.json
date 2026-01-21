@@ -1,0 +1,28 @@
+{
+  "name": "@tirios/chain",
+  "version": "0.0.1",
+  "description": "Smart contracts and api for Tirios platform",
+  "type": "module",
+  "author": "validosik",
+  "scripts": {
+    "prepare": "cp .env.example .env && echo 'please fill in the .env file with your configuration'",
+    "build:api": "tsc -p api/tsconfig.build.json",
+    "test": "hardhat test",
+    "gen-wal": "hardhat run scripts/gen-wallet.ts",
+    "deploy:sepolia": "hardhat run scripts/deploy-sepolia.ts --network sepolia"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "3.0.2",
+    "@nomicfoundation/hardhat-verify": "3.0.8",
+    "@openzeppelin/contracts": "5.4.0",
+    "@types/mocha": "^10.0.10",
+    "dotenv": "17.2.3",
+    "ethers": "6.16.0",
+    "hardhat": "3.1.5",
+    "prettier": "3.8.0",
+    "prettier-plugin-solidity": "2.2.1"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

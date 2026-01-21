@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "../dist",
+
+    // this is needed for .d.ts:
+    "declaration": true,
+    // "declarationMap": true, // optional, .d.ts.map
+    "emitDeclarationOnly": false // leave false if both .js and .d.ts are needed
+  },
+  "include": ["./"]
+}
