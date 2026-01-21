@@ -7,6 +7,15 @@
     "packages/backend",
     "packages/chain"
   ],
+  "scripts": {
+    "env": "shx cp -n packages/backend/.env.example packages/backend/.env && shx cp -n packages/chain/.env.example packages/chain/.env",
+    "backend:dev": "npm run -w @tirios/backend dev",
+    "backend:start": "npm run -w @tirios/backend start",
+    "chain:test": "npm run -w @tirios/chain test",
+    "chain:build:api": "npm run -w @tirios/chain build:api",
+    "chain:deploy:sepolia": "npm run -w @tirios/chain deploy:sepolia",
+    "chain:gen-wal": "npm run -w @tirios/chain gen-wal"
+  },
   "author": "validosik",
   "keywords": [
     "smart-contract",
