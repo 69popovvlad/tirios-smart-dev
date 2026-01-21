@@ -1,0 +1,19 @@
+{
+  "name": "tirios-monorepo",
+  "version": "0.0.1",
+  "description": "Tirios Smart Contract Development - Monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/backend",
+    "packages/chain"
+  ],
+  "author": "validosik",
+  "keywords": [
+    "smart-contract",
+    "arbitrum",
+    "hardhat"
+  ],
+  "devDependencies": {
+    "shx": "^0.3.4"
+  }
+}
