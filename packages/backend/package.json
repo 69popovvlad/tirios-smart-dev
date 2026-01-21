@@ -1,0 +1,26 @@
+{
+  "name": "@tirios/backend",
+  "version": "0.0.1",
+  "description": "Backend API for Tirios platform",
+  "main": "src/index.js",
+  "type": "module",
+  "author": "validosik",
+  "scripts": {
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx --watch src/index.ts"
+  },
+  "dependencies": {
+    "@tirios/chain": "0.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
